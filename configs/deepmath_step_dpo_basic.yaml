@@ -1,0 +1,70 @@
+# python data_pipeline/generate_deepmath_step_dpo_basic.py --config configs/deepmath_step_dpo_basic.yaml
+# python data_pipeline/generate_deepmath_step_dpo_basic.py --config configs/deepmath_step_dpo_basic.yaml --launch-data-parallel
+
+seed: 42
+
+data:
+  input_dir: data/raw/DeepMath-103K/data
+  read_batch_size: 512
+  max_examples: 6000
+  max_hard_examples: 10000
+  gold_solution_fields:
+    - r1_solution_1
+    - r1_solution_2
+    - r1_solution_3
+  gold_solution_strategy: r1_solution_1
+
+model:
+  path: models/Qwen2.5-7B
+  trust_remote_code: true
+  tensor_parallel_size: 1
+  gpu_memory_utilization: 0.90
+  dtype: auto
+  max_model_len: null
+  enforce_eager: null
+
+data_parallel:
+  num_workers: 4
+  gpu_ids:
+    - 0
+    - 1
+    - 2
+    - 3
+  merge_after: true
+  logs_dir: data/processed/deepmath_step_dpo_basic/logs
+
+hard_filter:
+  prompt: qwen2-boxed
+  samples_per_problem: 8
+  batch_size: 8
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 2048
+  stop:
+    - <|im_end|>
+  store_generations: false
+
+step_split:
+  min_step_chars: 40
+  max_step_chars: 450
+  max_steps_per_solution: 80
+
+preference_generation:
+  batch_size: 16
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 96
+  stop:
+    - "\n\n"
+    - <|im_end|>
+  skip_empty_rejected: true
+  max_pairs: null
+  max_rejected_chars: 450
+  min_rejected_chars: 8
+
+output:
+  output_dir: data/processed/deepmath_step_dpo_basic
+  hard_file: hard_problems_6000.jsonl
+  triples_file: step_dpo_triples_6000.jsonl
+  filter_summary_file: hard_filter_summary_6000.json
+  triples_summary_file: triples_summary_6000.json

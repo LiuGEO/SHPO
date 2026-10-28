@@ -1,0 +1,78 @@
+# python data_pipeline/build_isla_deepmath_step_dpo.py --config configs/isla_deepmath_qwen25_7b.yaml
+# CUDA_VISIBLE_DEVICES=0,1,2,3 python data_pipeline/build_isla_deepmath_step_dpo.py --config configs/isla_deepmath_qwen25_7b.yaml
+
+# python data_pipeline/build_isla_deepmath_step_dpo.py --config configs/isla_deepmath_qwen25_7b.yaml --stage select
+run:
+  seed: 42
+
+input:
+  deepmath_data_dir: data/raw/DeepMath-103K/data
+  question_column: question
+  answer_column: final_answer
+  solution_columns:
+    - r1_solution_1
+    - r1_solution_2
+    - r1_solution_3
+  gold_solution_strategy: shortest
+  max_source_examples: 20
+
+prompt:
+  name: qwen2-boxed
+  next_step_instruction: What is the next step?
+
+model:
+  selection_model_path: models/Qwen2.5-7B
+  torch_dtype: bfloat16
+  device_map: auto
+  trust_remote_code: false
+  use_fast_tokenizer: true
+
+step_splitter:
+  min_step_chars: 20
+  min_steps_per_solution: 2
+
+question_filter:
+  enabled: true
+  num_samples: 8
+  keep_if_num_correct_lte: 0
+  max_kept_questions: 10000
+  max_new_tokens: 64
+  do_sample: true
+  temperature: 0.7
+  top_p: 0.95
+
+generation:
+  batch_size: 128
+  rejected_step:
+    max_new_tokens: 256
+    do_sample: true
+    temperature: 0.7
+    top_p: 0.95
+    max_attempts: 2
+    skip_same_as_chosen: true
+  reacc:
+    num_samples: 1
+    max_new_tokens: 256
+    do_sample: true
+    temperature: 0.7
+    top_p: 0.95
+
+selection:
+  use_reacc: false
+  use_logp: false
+  top_k:
+  min_reacc:
+  logp_clip:
+    enabled: true
+    cdf_slope_multiplier: 5.0
+    fallback_lower_quantile: 0.01
+
+cache:
+  hard_filter_path: data_pipeline/cache/isla_deepmath_qwen25_7b_hard_filter.jsonl
+  step_candidate_path: data_pipeline/cache/isla_deepmath_qwen25_7b_step_candidates.jsonl
+
+output:
+  dataset_name: DeepMath-103K-ISLA
+  include_metadata: true
+  data_path: data/train/deepmath_isla_qwen25_7b_step_dpo.json
+  metrics_path: data/train/deepmath_isla_qwen25_7b_step_dpo.metrics.json

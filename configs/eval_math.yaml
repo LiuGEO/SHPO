@@ -1,0 +1,28 @@
+# CUDA_VISIBLE_DEVICES=0,1,2,3 ACCELERATE_LOG_LEVEL=info accelerate launch --multi_gpu --num_processes 4 --num_machines 1 eval_math.py configs/eval_math.yaml
+
+model: ./outputs/step-dpo
+#models/Qwen2.5-Math-1.5B
+#/sft_checkpoint #./outputs/2026_06_02_v11 #models/Qwen2.5-3B
+
+data_files:
+  - ./data/test/GSM8K_test_data.jsonl
+  - ./data/test/MATH500/test_eval_math.jsonl
+  - ./data/test/minerva_math/test_eval_math.jsonl
+  - ./data/test/gaokao2023en/test_eval_math.jsonl
+  - ./data/test/olympiad/test_eval_math.jsonl
+  - ./data/test/college_math/test_eval_math.jsonl
+
+prompt: qwen2-boxed
+backend: transformers
+batch_size: 64
+max_tokens: 1024
+seed: 42
+
+remainder: 0
+n_groups: 1
+tensor_parallel_size: 1
+temp: 0.0
+top_p: 1.0
+rep: 1
+hyperbolic_curvature: 1.0
+hyperbolic_hidden_layer: -1

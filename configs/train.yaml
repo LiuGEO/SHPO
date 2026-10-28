@@ -1,0 +1,79 @@
+# CUDA_VISIBLE_DEVICES=0,1,2,3 ACCELERATE_LOG_LEVEL=info accelerate launch --multi_gpu --num_processes 4 --num_machines 1 --mixed_precision bf16 train.py configs/train.yaml && CUDA_VISIBLE_DEVICES=0,1,2,3 ACCELERATE_LOG_LEVEL=info accelerate launch --multi_gpu --num_processes 4 --num_machines 1 eval_math.py configs/eval_math.yaml
+# CUDA_VISIBLE_DEVICES=0,1,2,3 ACCELERATE_LOG_LEVEL=info accelerate launch --multi_gpu --num_processes 4 --num_machines 1 --mixed_precision bf16 train.py configs/train.yaml
+# CUDA_VISIBLE_DEVICES=0,1 ACCELERATE_LOG_LEVEL=info accelerate launch --multi_gpu --num_processes 2 --num_machines 1 --mixed_precision bf16 train.py configs/train.yaml
+# CUDA_VISIBLE_DEVICES=0 ACCELERATE_LOG_LEVEL=info accelerate launch --num_processes 1 --num_machines 1 --mixed_precision bf16 train.py configs/train.yaml
+
+
+# Model arguments
+model_name_or_path: models/Qwen2.5-0.5B
+torch_dtype: bfloat16
+seed: 41
+
+# Data arguments
+data_path: data/processed/deepmath_step_dpo_basic/isla_pruned/step_dpo_triples_6000_isla.jsonl
+# data/processed/deepmath_step_dpo_basic/step_dpo_triples_6000.jsonl
+# data/processed/deepmath_step_dpo_basic/isla_pruned/step_dpo_triples_6000_isla.jsonl
+output_dir: outputs/step-dpo
+dataset_splits:
+  - train
+preprocessing_num_workers: 12
+prompt: qwen2-boxed
+attn_implementation: eager
+
+# DPO trainer arguments
+bf16: true
+beta: 0.35
+loss_type: sigmoid
+precompute_ref_log_probs: true
+
+# Hyperbolic/SFT arguments
+hyperbolic_logits: true
+sft_loss_weight: 1.0
+hyperbolic_loss_weight: 0.0
+hyperbolic_triplet_margin: 0.05
+hyperbolic_curvature: 1.0
+hyperbolic_hidden_layer: -1
+
+hyperbolic_scale_learning_rate: 1.0e-4
+dpo_hyperbolic_scale_learning_rate: 1.0e-4
+hyperbolic_hidden_scale_init: 0.034
+hyperbolic_weight_scale_init: 0.037
+
+hyperbolic_diagnostic_sample_tokens: 8
+hyperbolic_diagnostic_sample_vocab: 2048
+
+# Shared gradient arguments
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# SFT core training arguments
+sft_per_device_train_batch_size: 1
+sft_gradient_accumulation_steps: 1
+sft_num_train_epochs: 1.0
+sft_learning_rate: 1.0e-5
+sft_lr_scheduler_type: linear
+sft_warmup_ratio: 0.0
+sft_warmup_steps: 1
+
+# DPO core training arguments
+dpo_per_device_train_batch_size: 1
+dpo_gradient_accumulation_steps: 4
+dpo_num_train_epochs: 2000
+dpo_learning_rate: 3.0e-7
+dpo_lr_scheduler_type: cosine
+dpo_warmup_ratio: 0.1
+dpo_warmup_steps: 0
+dpo_ref_log_prob_batch_size: 4
+# Shared training arguments
+optim: adamw_torch
+
+max_length: 2048
+max_prompt_length: 512
+
+# Logging/saving
+report_to: []
+log_level: info
+logging_steps: 10
+save_strategy: "no"
+

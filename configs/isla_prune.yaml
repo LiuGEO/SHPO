@@ -1,0 +1,47 @@
+# ISLA-style pruning for existing DeepMath Step-DPO triples.
+# Accelerate four-GPU scoring + merge + selection
+# CUDA_VISIBLE_DEVICES=0,1,2,3 ACCELERATE_LOG_LEVEL=info accelerate launch --num_processes 4 data_pipeline/prune_isla.py --config configs/isla_prune.yaml --stage all
+run:
+  seed: 42
+input:
+  triples_path: data/processed/deepmath_step_dpo_basic/step_dpo_triples_6000.jsonl
+
+prompt:
+  name: qwen2-boxed
+
+model:
+  path: models/Qwen2.5-7B
+  torch_dtype: bfloat16
+  device_map: auto
+  trust_remote_code: false
+  use_fast_tokenizer: true
+
+generation:
+  batch_size: 1
+  reacc:
+    num_samples: 1
+    batch_size: 1
+    max_new_tokens: 768
+    do_sample: true
+    temperature: 0.7
+    top_p: 0.95
+
+selection:
+  use_reacc: true
+  use_logp: true
+  # Paper-style score: ReAcc(step) * clipped uncertainty, where uncertainty=-avg_logp.
+  # top_k takes priority. If top_k is null, keep_ratio selects the top ratio by row count.
+  top_k:
+  keep_ratio: 0.12
+  min_reacc: 0.0
+  min_score:
+  logp_clip:
+    enabled: true
+    cdf_slope_multiplier: 5.0
+    fallback_lower_quantile: 0.01
+
+output:
+  include_metadata: true
+  score_cache_path: data/processed/deepmath_step_dpo_basic/isla_pruned/step_dpo_triples_6000_isla_scores.jsonl
+  selected_path: data/processed/deepmath_step_dpo_basic/isla_pruned/step_dpo_triples_6000_isla.jsonl
+  metrics_path: data/processed/deepmath_step_dpo_basic/isla_pruned/step_dpo_triples_6000_isla.metrics.json
