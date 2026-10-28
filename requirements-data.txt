@@ -1,0 +1,6 @@
+# Optional dependencies for data preparation and vLLM evaluation.
+-r requirements.txt
+vllm==0.6.6.post1
+pandas==2.3.3
+pyarrow==24.0.0
+openai==2.38.0

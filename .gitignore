@@ -1,0 +1,57 @@
+# Publish only the selected source and configuration files.
+*
+!*/
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/requirements-data.txt
+!/train.py
+!/stepdpo_trainer.py
+!/eval_math.py
+!/src/*.py
+!/evaluation/data_processing/answer_extraction.py
+!/evaluation/eval/eval_script.py
+!/evaluation/eval/eval_utils.py
+!/evaluation/eval/ocwcourses_eval_utils.py
+!/data_pipeline/*.py
+!/data_pipeline/*.sh
+!/configs/train.yaml
+!/configs/eval_math.yaml
+!/configs/deepmath_step_dpo_basic.yaml
+!/configs/isla_deepmath_qwen25_7b.yaml
+!/configs/isla_prune.yaml
+!/accelerate_configs/*.yaml
+!/licenses/*
+
+# Runtime directories: do not traverse them even when empty.
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.cache/
+.codex_backups/
+/data/
+/models/
+/outputs/
+/logs/
+/eval_results/
+/wandb/
+/configs/generated/
+/data_pipeline/cache/
+/data_pipeline/predictions/
+/data_pipeline/generated/
+/data_pipeline/corrections/
+
+# Extra safeguards for credentials, weights, and backups.
+.env
+.env.*
+*.pem
+*.key
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.bak*
+* copy.py
